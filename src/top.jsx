@@ -12,9 +12,9 @@ export function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-ink/85 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <a href="#home" className="font-display text-3xl">PURUSHOTTAM <span className="text-amber">YADAV</span></a>
-        <button className="md:hidden" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
-        <ul className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-16 flex-col gap-5 bg-ink p-5 md:static md:flex md:flex-row md:bg-transparent md:p-0`}>
+        <a href="#home" className="font-display text-2xl sm:text-3xl">PURUSHOTTAM <span className="text-amber">YADAV</span></a>
+        <button className="grid h-11 w-11 shrink-0 place-items-center md:hidden" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+        <ul className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] flex-col gap-5 overflow-y-auto bg-ink p-5 md:static md:flex md:flex-row md:bg-transparent md:p-0`}>
           {links.map(([label, id]) => <li key={id}><a href={`#${id}`} onClick={() => setOpen(false)} className="text-white/70 hover:text-amber">{label}</a></li>)}
         </ul>
       </nav>
@@ -25,12 +25,12 @@ export function Nav() {
 export function Hero() {
   const clips = [[55, 'bg-amber'], [30, 'bg-gold/70'], [70, 'bg-teal-700'], [40, 'bg-amber/60'], [60, 'bg-stone-600']]
   return (
-    <section id="home" className="relative flex min-h-screen flex-col justify-end overflow-hidden pt-24">
+    <section id="home" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pt-24">
       {media.heroVideo && <video src={media.heroVideo} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover opacity-40" />}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_25%,rgba(255,138,31,.28),transparent_55%),radial-gradient(ellipse_at_10%_80%,rgba(20,110,120,.25),transparent_50%)]" />
       <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9 }} className="relative mx-auto w-full max-w-6xl px-5 pb-12">
         <p className="text-lg font-bold text-gold">PURUSHOTTAM YADAV</p>
-        <h1 className="mt-3 max-w-5xl font-display text-6xl leading-[.92] sm:text-8xl lg:text-9xl">I TURN RAW FOOTAGE INTO CINEMATIC STORIES.</h1>
+        <h1 className="mt-3 max-w-5xl font-display text-[clamp(2.8rem,12vw,3.75rem)] leading-[.92] sm:text-8xl lg:text-9xl">I TURN RAW FOOTAGE INTO CINEMATIC STORIES.</h1>
         <p className="mt-5 text-white/70">Video Editor | Visual Storyteller | Content Creator</p>
         <div className="mt-8 flex flex-wrap gap-3"><a href="#work" className={primary}><Play size={16} />View My Work</a><a href="#contact" className={ghost}>Let's Work Together</a></div>
       </motion.div>
@@ -83,6 +83,12 @@ export function Portfolio() {
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
   }, [])
+  useEffect(() => {
+    if (!active) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [active])
   const list = projects.filter((p) => filter === 'All' || p.category === filter)
   return (
     <Section id="work" title="MY PORTFOLIO">
@@ -101,7 +107,7 @@ export function Portfolio() {
       <AnimatePresence>
         {active && (
           <motion.div role="dialog" aria-modal="true" aria-label={active.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setActive(null)} className="fixed inset-0 z-50 grid place-items-center bg-black/95 p-5">
-            <div className="w-full max-w-4xl" style={(active.aspectRatio && active.aspectRatio < 1) || active.category === 'Reels' ? { width: `min(100%, calc((100dvh - 6rem) * ${active.aspectRatio || 4 / 7}))` } : undefined} onClick={(e) => e.stopPropagation()}>
+            <div className="w-full max-w-4xl" style={{ width: `min(100%, calc((100dvh - 6rem) * ${active.aspectRatio || (active.category === 'Reels' ? 4 / 7 : 16 / 9)}))` }} onClick={(e) => e.stopPropagation()}>
               <button autoFocus onClick={() => setActive(null)} className="mb-3 ml-auto flex gap-2"><X />Close</button>
               <div className="grid place-items-center bg-coal" style={{ aspectRatio: active.aspectRatio || (active.category === 'Reels' ? 4 / 7 : 16 / 9) }}>
                 {!active.video ? <p className="p-4 text-center text-white/60">Add this project's video in src/data.js</p>
